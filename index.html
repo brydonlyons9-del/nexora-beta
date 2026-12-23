@@ -1,0 +1,393 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexora — AI Business Assistant</title>
+<style>
+:root {
+  --bg:#0b1020;
+  --panel:#141c30;
+  --line:#26334d;
+  --text:#f4f7ff;
+  --muted:#91a0bb;
+  --blue:#718cff;
+  --green:#42d6a0;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,Arial,sans-serif;
+}
+header {
+  height:70px;
+  padding:0 25px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.logo {
+  font-size:23px;
+  font-weight:800;
+  letter-spacing:2px;
+}
+.logo span {color:var(--blue)}
+.beta {
+  font-size:11px;
+  color:var(--green);
+  border:1px solid #286c58;
+  padding:6px 10px;
+  border-radius:20px;
+}
+.layout {display:flex;min-height:calc(100vh - 70px)}
+nav {
+  width:215px;
+  padding:25px 15px;
+  border-right:1px solid var(--line);
+}
+nav button {
+  width:100%;
+  padding:13px;
+  margin-bottom:7px;
+  border:0;
+  border-radius:9px;
+  background:transparent;
+  color:var(--muted);
+  text-align:left;
+  font-size:14px;
+  cursor:pointer;
+}
+nav button.active,nav button:hover {
+  background:#202c49;
+  color:white;
+}
+main {
+  padding:30px;
+  width:100%;
+  max-width:1200px;
+  margin:auto;
+}
+h1 {font-size:28px;margin:0 0 8px}
+.subtitle {color:var(--muted);margin-bottom:28px}
+.cards {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+}
+.card {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:20px;
+}
+.card small {color:var(--muted)}
+.number {font-size:30px;font-weight:750;margin-top:12px}
+.section {margin-top:22px}
+.section h2 {font-size:17px}
+input,textarea {
+  width:100%;
+  padding:12px;
+  background:#0d1528;
+  color:white;
+  border:1px solid var(--line);
+  border-radius:8px;
+  margin:7px 0 13px;
+  font:inherit;
+}
+textarea {min-height:100px;resize:vertical}
+label {font-size:13px;color:var(--muted)}
+.primary {
+  background:var(--blue);
+  color:white;
+  border:0;
+  padding:11px 17px;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:650;
+}
+.primary:hover {opacity:.85}
+.item {
+  padding:15px 0;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+}
+.muted {color:var(--muted);font-size:13px}
+.tag {font-size:11px;color:var(--green)}
+.page {display:none}
+.page.active {display:block}
+#response {
+  white-space:pre-wrap;
+  background:#0d1528;
+  padding:15px;
+  border-radius:8px;
+  min-height:65px;
+  margin-top:12px;
+}
+footer {color:var(--muted);font-size:11px;margin-top:35px}
+@media(max-width:650px) {
+  .layout {display:block}
+  nav {
+    width:100%;
+    display:flex;
+    overflow:auto;
+    padding:10px;
+  }
+  nav button {
+    min-width:110px;
+    text-align:center;
+  }
+  main {padding:20px 14px}
+  .cards {grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">NEXORA<span>.</span></div>
+  <div class="beta">BETA VERSION 0.1</div>
+</header>
+
+<div class="layout">
+<nav>
+  <button class="active" onclick="showPage('dashboard',this)">▦ Dashboard</button>
+  <button onclick="showPage('customers',this)">♙ Customers</button>
+  <button onclick="showPage('inquiries',this)">✉ Inquiries</button>
+  <button onclick="showPage('appointments',this)">▣ Appointments</button>
+  <button onclick="showPage('assistant',this)">✧ AI Assistant</button>
+</nav>
+
+<main>
+
+<section id="dashboard" class="page active">
+  <h1>Welcome to Nexora.</h1>
+  <p class="subtitle">Your business, smarter and simpler.</p>
+
+  <div class="cards">
+    <div class="card">
+      <small>Total customers</small>
+      <div class="number" id="customerCount">3</div>
+    </div>
+    <div class="card">
+      <small>Open inquiries</small>
+      <div class="number" id="inquiryCount">2</div>
+    </div>
+    <div class="card">
+      <small>Appointments</small>
+      <div class="number" id="appointmentCount">2</div>
+    </div>
+  </div>
+
+  <div class="section card">
+    <h2>Recent activity</h2>
+    <div id="activity" class="muted"></div>
+  </div>
+
+  <footer>Demo data only. Nexora Beta 0.1</footer>
+</section>
+
+<section id="customers" class="page">
+  <h1>Customers</h1>
+  <p class="subtitle">Manage your customer relationships.</p>
+  <div class="card">
+    <div id="customerList"></div>
+  </div>
+</section>
+
+<section id="inquiries" class="page">
+  <h1>Customer inquiries</h1>
+  <p class="subtitle">Manage customer messages.</p>
+
+  <div class="card">
+    <label>Customer name</label>
+    <input id="inquiryName" placeholder="Enter customer name">
+
+    <label>Message</label>
+    <textarea id="inquiryMessage" placeholder="What does the customer need?"></textarea>
+
+    <button class="primary" onclick="addInquiry()">Add inquiry</button>
+  </div>
+
+  <div class="section card">
+    <h2>Inbox</h2>
+    <div id="inquiryList"></div>
+  </div>
+</section>
+
+<section id="appointments" class="page">
+  <h1>Appointments</h1>
+  <p class="subtitle">Organize your appointments.</p>
+
+  <div class="card">
+    <label>Customer</label>
+    <input id="appointmentName" placeholder="Customer name">
+
+    <label>Appointment date</label>
+    <input id="appointmentDate" type="date">
+
+    <button class="primary" onclick="addAppointment()">Add appointment</button>
+  </div>
+
+  <div class="section card">
+    <h2>Schedule</h2>
+    <div id="appointmentList"></div>
+  </div>
+</section>
+
+<section id="assistant" class="page">
+  <h1>AI Assistant</h1>
+  <p class="subtitle">Create suggested customer replies.</p>
+
+  <div class="card">
+    <label>Customer's message</label>
+    <textarea id="customerMessage" placeholder="Example: Hi, what are your prices?"></textarea>
+
+    <button class="primary" onclick="generateReply()">Generate reply</button>
+
+    <h3>Suggested response</h3>
+    <div id="response" class="muted">Your suggested reply will appear here.</div>
+
+    <button class="primary" style="margin-top:12px" onclick="copyReply()">Copy response</button>
+  </div>
+
+  <p class="muted">This beta uses local templates, not a connected AI model.</p>
+</section>
+
+</main>
+</div>
+
+<script>
+let customers = [
+  {name:"Alex Morgan",email:"alex@example.com"},
+  {name:"Jordan Lee",email:"jordan@example.com"},
+  {name:"Taylor Smith",email:"taylor@example.com"}
+];
+
+let inquiries = [
+  {name:"Alex Morgan",message:"I'd like to learn about your services."},
+  {name:"Jordan Lee",message:"Can I get a price estimate?"}
+];
+
+let appointments = [
+  {name:"Taylor Smith",date:"2027-01-05"},
+  {name:"Alex Morgan",date:"2027-01-08"}
+];
+
+function showPage(id,button) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  button.classList.add('active');
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g,c=>({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  })[c]);
+}
+
+function render() {
+  document.getElementById('customerCount').textContent=customers.length;
+  document.getElementById('inquiryCount').textContent=inquiries.length;
+  document.getElementById('appointmentCount').textContent=appointments.length;
+
+  document.getElementById('customerList').innerHTML=customers.map(c=>
+    `<div class="item">
+      <div>
+        <strong>${escapeHTML(c.name)}</strong>
+        <div class="muted">${escapeHTML(c.email)}</div>
+      </div>
+      <span class="tag">Customer</span>
+    </div>`
+  ).join('') || '<p class="muted">No customers yet.</p>';
+
+  document.getElementById('inquiryList').innerHTML=inquiries.map(i=>
+    `<div class="item">
+      <div>
+        <strong>${escapeHTML(i.name)}</strong>
+        <p class="muted">${escapeHTML(i.message)}</p>
+      </div>
+      <span class="tag">Open</span>
+    </div>`
+  ).join('') || '<p class="muted">No inquiries yet.</p>';
+
+  document.getElementById('appointmentList').innerHTML=appointments.map(a=>
+    `<div class="item">
+      <strong>${escapeHTML(a.name)}</strong>
+      <span class="muted">${escapeHTML(a.date)}</span>
+    </div>`
+  ).join('') || '<p class="muted">No appointments yet.</p>';
+
+  document.getElementById('activity').textContent =
+    inquiries.length+' inquiries and '+appointments.length+' appointments currently recorded.';
+}
+
+function addInquiry() {
+  const name=document.getElementById('inquiryName').value.trim();
+  const message=document.getElementById('inquiryMessage').value.trim();
+
+  if(!name||!message) return alert('Please enter a name and message.');
+
+  inquiries.unshift({name,message});
+
+  if(!customers.some(c=>c.name.toLowerCase()===name.toLowerCase())) {
+    customers.push({name,email:'Not provided'});
+  }
+
+  document.getElementById('inquiryName').value='';
+  document.getElementById('inquiryMessage').value='';
+  render();
+}
+
+function addAppointment() {
+  const name=document.getElementById('appointmentName').value.trim();
+  const date=document.getElementById('appointmentDate').value;
+
+  if(!name||!date) return alert('Please enter a name and date.');
+
+  appointments.push({name,date});
+
+  document.getElementById('appointmentName').value='';
+  document.getElementById('appointmentDate').value='';
+  render();
+}
+
+function generateReply() {
+  const msg=document.getElementById('customerMessage').value.trim();
+
+  if(!msg) return alert('Please enter a customer message.');
+
+  const reply =
+    "Hi there!\n\n"+
+    "Thanks for reaching out. We'd be happy to help with your question:\n\n"+
+    "\""+msg+"\"\n\n"+
+    "Could you tell us a little more about what you're looking for?\n\n"+
+    "Best regards,\nThe Business Team";
+
+  document.getElementById('response').textContent=reply;
+}
+
+function copyReply() {
+  const reply=document.getElementById('response').textContent;
+
+  if(!reply||reply.startsWith('Your suggested')) return;
+
+  navigator.clipboard.writeText(reply)
+    .then(()=>alert('Response copied!'))
+    .catch(()=>alert('Copy is unavailable in this browser.'));
+}
+
+render();
+</script>
+</body>
+</html>
